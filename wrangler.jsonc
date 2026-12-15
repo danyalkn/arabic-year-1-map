@@ -1,0 +1,8 @@
+{
+  // Cloudflare serves the files in ./site as they are. No server code, no database.
+  "name": "arabic-year-1-map",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./site"
+  }
+}
