@@ -99,6 +99,42 @@ const QV = [
 ['1.5','p','بَلْ','bal','rather','','harf al-\'atf (idrab)'],
 ['1.5','p','إِنْ','in','if','','harf ash-shart'],
 ['1.5','p','أَيْضًا','aydan','also','','always a maf\'ul mutlaq'],
+['1.5','v','عَلِمَ','\'alima','to know','يَعْلَمُ · عِلْمٌ','sami\'a'],
+['1.5','v','عَقَلَ','\'aqala','to have reason, to understand','يَعْقِلُ · عَقْلٌ','daraba'],
+['1.5','v','خَجِلَ','khajila','to become embarrassed','يَخْجَلُ · خَجَلٌ','sami\'a'],
+['1.5','p','كَيْفَ','kayfa','how?','','question noun, like a hal. Never the mubtada\''],
+['1.6','v','بَرَدَ','barada','to be or become cold','يَبْرُدُ','nasara'],
+['1.6','v','اِجْتَمَعَ','ijtama\'a','to come together, gather','يَجْتَمِعُ · اِجْتِمَاعٌ','form VIII'],
+['1.6','v','أَهَانَ','ahana','to humiliate','يُهِينُ · إِهَانَةٌ','form IV, irregular'],
+['1.6','v','حَرَّقَ','harraqa','to burn (something)','يُحَرِّقُ · تَحْرِيقٌ','form II'],
+['1.6','v','نَصَرَ','nasara','to help','يَنْصُرُ · نَصْرٌ','nasara'],
+['1.6','v','أَوْقَدَ','awqada','to light, kindle','يُوقِدُ · إِيقَادٌ','form IV, irregular'],
+['1.6','v','أَلْقَى','alqa','to throw','يُلْقِي · إِلْقَاءٌ','form IV, irregular'],
+['1.6','v','تَحَيَّرَ','tahayyara','to be perplexed, bewildered','يَتَحَيَّرُ · تَحَيُّرٌ','form V'],
+['1.6','n','نَارٌ','nar','fire','نِيرَانٌ','feminine, with no sign on it'],
+['1.6','n','بَارِدٌ','barid','cold','','ism al-fa\'il of barada'],
+['1.6','n','بَرْدٌ','bard','coldness, coolness','','a masdar'],
+['1.6','n','سَلَامٌ','salam','peace, safety','','a masdar'],
+['1.6','n','عِقَابٌ','\'iqab','punishment','','only for something bad'],
+['1.6','n','جَزَاءٌ','jaza\'','recompense','','for good or bad'],
+['1.6','n','جَوَابٌ','jawab','answer','أَجْوِبَةٌ',''],
+['1.6','n','مَسْرُورٌ','masrur','happy, glad','','ism al-maf\'ul of sarra, to make happy'],
+['1.6','n','سَالِمٌ','salim','safe, unharmed','','ism al-fa\'il of salima, to be safe'],
+['1.6','p','مَاذَا','madha','what?','','question noun; in 1.6 it is the object'],
+['1.6','p','لٰكِنَّ','lakinna','but','','sister of inna: ism in nasb, khabar in raf\''],
+['1.6','p','هٰكَذَا','hakadha','like this','','one compound word; its job is hal'],
+['1.7','v','غَابَ','ghaba','to be absent, disappear','يَغِيبُ · غَيْبٌ','daraba, irregular'],
+['1.7','v','طَلَعَ','tala\'a','to rise','يَطْلُعُ · طُلُوعٌ','nasara'],
+['1.7','v','مَاتَ','mata','to die','يَمُوتُ · مَوْتٌ','nasara, irregular'],
+['1.7','v','غَلَبَ','ghalaba','to overcome, defeat','يَغْلِبُ · غَلَبَةٌ','daraba'],
+['1.7','n','رَبٌّ','rabb','lord','أَرْبَابٌ',''],
+['1.7','n','لَيْلَةٌ','layla','night','لَيَالٍ',''],
+['1.7','n','كَوْكَبٌ','kawkab','bright star; planet','كَوَاكِبُ',''],
+['1.7','n','قَمَرٌ','qamar','moon','أَقْمَارٌ',''],
+['1.7','n','حَيٌّ','hayy','alive','أَحْيَاءٌ',''],
+['1.7','n','صُبْحٌ','subh','morning','أَصْبَاحٌ',''],
+['1.7','n','غَيْمٌ','ghaym','cloud','غُيُومٌ',''],
+['1.7','p','ذَاتَ','dhata','possessor of (f)','','a mudaf: dhata laylatin, on a very dark night'],
 ].map((r, i) => ({i, sec:r[0], k:r[1], ar:r[2], say:r[3], en:r[4], x:r[5], note:r[6]}));
 const qvS = {sec:'all', k:'all', mode:'list', dir:'ar', quiz:false, flip:false, pos:0};
 let qvKnown = new Set(); try { qvKnown = new Set(JSON.parse(localStorage.getItem('qvocab-known') || '[]')); } catch (e) {}
@@ -172,7 +208,7 @@ function qvDraw() {
   box.innerHTML = h;
 }
 function renderQVocab() {
-  setPanel(crumb(['home', 'Year 1'], ['qisas', 'Qisas an-Nabiyyin'], [null, 'Word deck']), `<h2>Qisas word deck</h2><p>The main words from chapter 1 of the story, sections 1.1 to 1.4. Tick the ones you know, hide the meanings to test yourself, or run them as flashcards. Your ticks are saved in this browser only.</p><div id="qv"></div>`);
+  setPanel(crumb(['home', 'Year 1'], ['qisas', 'Qisas an-Nabiyyin'], [null, 'Word deck']), `<h2>Qisas word deck</h2><p>The main words from chapter 1 of the story, sections ${QV[0].sec} to ${QV.at(-1).sec}. Tick the ones you know, hide the meanings to test yourself, or run them as flashcards. Your ticks are saved in this browser only.</p><div id="qv"></div>`);
   qvDraw();
 }
 document.addEventListener('click', e => {
