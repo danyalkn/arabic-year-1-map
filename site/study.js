@@ -1,8 +1,10 @@
 /* Study tools for the Arabic Year 1 map: hide meanings until you have tried, and quiz the sentence diagrams.
-   Works on the rendered page, so it does not depend on how the diagrams were built. */
+   Works on the rendered page, so it does not depend on how the diagrams were built.
+   The quiz has three levels. Easy (fill in the names) is here. Medium and Hard (draw the brackets yourself) are in draw.js. */
 (function () {
   const css = `
 .study .strows{display:flex;flex-direction:column;background:var(--fill);border-radius:12px;overflow:hidden}
+.study .stlv{border-top:.5px solid var(--mat-line);padding:10px 12px 12px;font-size:14px;line-height:1.3} .study .stlv small{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin:3px 0 9px;min-height:2.8em}
 .study button[data-st]{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:14px;border:0;border-top:.5px solid var(--mat-line);background:none;padding:10px 12px;font-size:14px;line-height:1.3;text-align:left;cursor:pointer;color:var(--ink)}
 .study button[data-st]:first-child{border-top:0}
 .study button small{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:3px}
@@ -15,6 +17,7 @@ body.hw[data-ck="word"] #card:not(.rev)::after,body.hc[data-ck="concept"] #card:
 body.hc[data-view="c"] #pbody .lead:not(.rev),body.hc[data-view="c"] #pbody .ex:not(.rev),body.hc[data-view="c"] #pbody .vs:not(.rev){filter:blur(8px);cursor:pointer;user-select:none}
 body.hc[data-view="c"] #pbody h2::after{content:"Say it first, then click the blurred parts to check.";display:block;font:400 13px/1.4 var(--body);color:var(--muted);margin-top:6px}
 body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){filter:blur(7px);cursor:pointer;user-select:none}
+body.qhard .ql:has(.dg.covered) .qen:not(.rev){filter:blur(7px);cursor:pointer;user-select:none}
 .dg.quizzing .dw{pointer-events:none}
 .qz-q{border:1px dashed #edc980!important;color:#edc980!important;cursor:pointer!important;min-width:26px;text-align:center;font-weight:600;background:rgba(237,201,128,.08)}
 .qz-q:hover,.qz-q:focus-visible{background:rgba(237,201,128,.25)!important;outline:none}
@@ -35,7 +38,9 @@ body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){f
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const get = k => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
   const set = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} };
-  let hideW = get('study-hidewords'), hideC = get('study-hideconcepts') || get('study-nohints'), quizAll = get('study-quiz');
+  let hideW = get('study-hidewords'), hideC = get('study-hideconcepts') || get('study-nohints');
+  /* the level every diagram on the page is quizzed at: '', easy, medium or hard. '1' is how "on" was saved before there were levels */
+  let quizAll = (() => { let v = ''; try { v = localStorage.getItem('study-quiz') || ''; } catch (e) {} return v === '1' ? 'easy' : ['easy', 'medium', 'hard'].includes(v) ? v : ''; })();
 
   /* ---------- the three switches: a small menu opened by the "Test yourself" button, bottom right of the map
      (and by "Test" in the panel's header on a phone, where the panel covers that corner) ---------- */
@@ -44,7 +49,7 @@ body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){f
   box.innerHTML = '<b class="h">Test yourself</b><div class="strows">'
     + '<button data-st="words"><i></i><span>Hide word meanings<small>Word cards stay shut and translations are blurred until you check.' + more + '</small></span></button>'
     + '<button data-st="concepts"><i></i><span>Hide concepts<small>Idea cards stay shut until you check.' + more + '</small></span></button>'
-    + '<button data-st="quiz"><i></i><span>Quiz the diagrams<small>Sentence diagrams hide their labels so you can fill them in.</small></span></button></div>';
+    + '<div class="stlv">Quiz the sentence diagrams<small></small><div class="seg" role="group" aria-label="Quiz the sentence diagrams">' + [['', 'Off'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']].map(([k, t]) => `<button data-lv="${k}">${t}</button>`).join('') + '</div></div></div>';
   document.body.appendChild(box);
   const stBtn = document.getElementById('stBtn'), stBtn2 = document.getElementById('stBtn2');
   if (stBtn2) stBtn2.addEventListener('click', () => togglePop(box, stBtn2));
@@ -61,10 +66,10 @@ body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){f
     stBtn.addEventListener('click', () => { stay(); if (!mine()) { kept = true; showPop(box, stBtn); } else if (!kept) kept = true; else { kept = false; hidePop(); } });
   }
   function paint() {
-    document.body.classList.toggle('hw', hideW); document.body.classList.toggle('hc', hideC); document.body.classList.toggle('testing', hideW || hideC || quizAll);
+    document.body.classList.toggle('qhard', quizAll === 'hard'); document.body.classList.toggle('hw', hideW); document.body.classList.toggle('hc', hideC); document.body.classList.toggle('testing', hideW || hideC || !!quizAll);
     box.querySelector('[data-st="words"]').setAttribute('aria-pressed', hideW);
     box.querySelector('[data-st="concepts"]').setAttribute('aria-pressed', hideC);
-    box.querySelector('[data-st="quiz"]').setAttribute('aria-pressed', quizAll);
+    box.querySelector('.stlv small').textContent = quizAll ? LEVELS[quizAll][1] : 'The diagrams show everything.'; box.querySelectorAll('[data-lv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lv === quizAll));
   }
   const view = () => { const h = location.hash.slice(1); document.body.dataset.view = h.startsWith('c-') ? 'c' : h.startsWith('l-') ? 'l' : h; };
   addEventListener('hashchange', view); view();
@@ -106,7 +111,6 @@ body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){f
       el.dataset.miss = '0'; el.textContent = '?'; el.classList.add('qz-q'); el.classList.remove('qz-ok', 'qz-gave'); el.tabIndex = 0;
     });
     const b = document.createElement('div'); b.className = 'qz-bar'; dg.after(b); score(dg);
-    const t = dg.closest('.ql')?.querySelector('[data-qz="toggle"]'); if (t) t.textContent = 'Show the answers';
   }
   function reveal(el, how) {
     if (!el.classList.contains('qz-q')) return;
@@ -118,8 +122,15 @@ body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){f
     labels(dg).forEach(el => { reveal(el, 'x'); el.classList.remove('x', 'qz-ok', 'qz-gave'); });
     delete dg.dataset.qz; dg.classList.remove('quizzing');
     if (dg.nextElementSibling?.classList.contains('qz-bar')) dg.nextElementSibling.remove();
-    const t = dg.closest('.ql')?.querySelector('[data-qz="toggle"]'); if (t) t.textContent = 'Quiz me';
   }
+  /* Medium and Hard: the class diagram stays off the page, and a button opens the drawing board instead */
+  const lineOf = el => +el.closest('.ql').querySelector('[data-full]').dataset.full;
+  function cover(dg) { uncover(dg); dg.classList.add('covered'); const c = document.createElement('div'), p = tarkib.progress(lineOf(dg), quizAll); c.className = 'dg-cv';
+    c.innerHTML = `<button data-qz="draw">${tarkib.icon}${p === 'started' ? 'Carry on drawing' : p === 'done' ? 'Done. Open it again' : 'Draw this line'}</button><button data-qz="uncover">Show the answer</button>`; dg.prepend(c); }
+  function uncover(dg) { dg.classList.remove('covered'); dg.querySelector('.dg-cv')?.remove(); }
+  /* put a diagram on the page into the state the menu asks for */
+  function setUp(dg) { disarm(dg); uncover(dg); if (quizAll === 'easy') arm(dg); else if (quizAll) cover(dg); }
+  const onPage = () => document.querySelectorAll('#pbody .ql .dg');
   function score(dg) {
     const b = dg.nextElementSibling; if (!b || !b.classList.contains('qz-bar')) return;
     const all = labels(dg), left = all.filter(e => e.classList.contains('qz-q')).length;
@@ -161,13 +172,16 @@ body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){f
 
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-st]');
-    if (s) { if (s.dataset.st === 'words') { hideW = !hideW; set('study-hidewords', hideW); } else if (s.dataset.st === 'concepts') { hideC = !hideC; set('study-hideconcepts', hideC); set('study-nohints', false); } else { quizAll = !quizAll; set('study-quiz', quizAll); document.querySelectorAll('.dg').forEach(quizAll ? arm : disarm); closePop(); } paint(); return; }
+    if (s) { if (s.dataset.st === 'words') { hideW = !hideW; set('study-hidewords', hideW); } else { hideC = !hideC; set('study-hideconcepts', hideC); set('study-nohints', false); } paint(); return; }
+    const lv = e.target.closest('#stPop [data-lv]');
+    if (lv) { quizAll = lv.dataset.lv; try { localStorage.setItem('study-quiz', quizAll); } catch (x) {} closePop(); onPage().forEach(setUp); paint(); return; }
     if (!pinnedOpen()) setKind(kindOf(e.target));
-    if (hideW || hideC) { const c = e.target.closest('#card'); if (c) c.classList.add('rev'); const b = e.target.closest('#pbody .lead, #pbody .ex, #pbody .vs, .qen'); if (b) b.classList.add('rev'); }
+    if (hideW || hideC || quizAll === 'hard') { const c = e.target.closest('#card'); if (c) c.classList.add('rev'); const b = e.target.closest('#pbody .lead, #pbody .ex, #pbody .vs, .qen'); if (b) b.classList.add('rev'); }
     const q = e.target.closest('.qz-q'); if (q) { e.stopPropagation(); e.preventDefault(); openPop(q); return; }
     const a = e.target.closest('[data-qz]');
     if (a) { e.stopPropagation(); const act = a.dataset.qz;
-      if (act === 'toggle') { const dg = a.closest('.ql')?.querySelector('.dg') || document.querySelector('#fbody .dg'); if (dg) dg.dataset.qz ? disarm(dg) : arm(dg); closePop(); }
+      if (act === 'draw') { closePop(); openFull(lineOf(a), quizAll || tarkib.last()); }
+      else if (act === 'uncover') uncover(a.closest('.dg'));
       else if (act === 'all') { const dg = a.closest('.qz-bar').previousElementSibling; labels(dg).forEach(el => reveal(el, 'qz-gave')); closePop(); score(dg); }
       else if (act === 'again') { const dg = a.closest('.qz-bar').previousElementSibling; disarm(dg); arm(dg); }
       else if (act === 'opts') showOpts();
@@ -181,14 +195,14 @@ body.hw:not(.peek) .ql .qen:not(.rev),body.hw:not(.peek) #fbody .qen:not(.rev){f
 
   /* ---------- keep new diagrams in step ---------- */
   function dress(root) {
-    if (!root.querySelectorAll) return;
-    root.querySelectorAll('.ql').forEach(ql => { const h = ql.querySelector('.qh'); if (h && !h.querySelector('[data-qz]')) { const b = document.createElement('button'); b.className = 'ib'; b.dataset.qz = 'toggle'; b.textContent = 'Quiz me'; h.insertBefore(b, h.querySelector('[data-full]')); } });
-    if (quizAll) root.querySelectorAll('.dg').forEach(arm);
+    if (!root?.querySelectorAll) return; /* already taken off the page again */
+    root.querySelectorAll('.ql').forEach(ql => { const h = ql.querySelector('.qh'); if (h && !h.querySelector('[data-qz]')) { const b = document.createElement('button'); b.className = 'ib'; b.dataset.qz = 'draw'; b.textContent = 'Quiz me'; h.insertBefore(b, h.querySelector('[data-full]')); } });
+    if (quizAll) root.querySelectorAll('.ql .dg').forEach(dg => { if (!dg.dataset.met) { dg.dataset.met = '1'; setUp(dg); } }); /* once each: a diagram opened by hand stays open */
   }
-  const fh = document.querySelector('#full .fh');
-  if (fh && !fh.querySelector('[data-qz]')) { const b = document.createElement('button'); b.className = 'ib'; b.dataset.qz = 'toggle'; b.textContent = 'Quiz this line'; fh.insertBefore(b, fh.querySelector('#fprev')); }
   new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.classList.contains('qz-bar') && n.id !== 'qzpop') dress(n.matches?.('.ql,.dg') ? n.parentNode : n); }); })
     .observe(document.body, {childList:true, subtree:true});
   const card = document.getElementById('card'); if (card) new MutationObserver(() => card.classList.remove('rev')).observe(card, {childList:true});
+  /* draw.js runs the full screen and uses these there */
+  window.study = {level: () => quizAll, arm, close: closePop, refresh: () => onPage().forEach(dg => { if (dg.classList.contains('covered')) cover(dg); })};
   paint(); dress(document.body);
 })();

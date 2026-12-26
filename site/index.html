@@ -33,7 +33,7 @@
   --bg:#171011; --panel:#211819; --ink:#f1e9e4; --muted:#ab9d99; --line:#3a2d2e; --soft:#2a2021; --accent:#e0736c; --accent-ink:#2a0909; --gold:#e2b65c;
   --g-sound:#f08a5d; --g-word:#b294f0; --g-verb:#62adf2; --g-sent:#3fcf9f; --g-phrase:#e6b23c; --g-state:#4cc2c0; --g-noun:#9bcf4c; --g-part:#ee7fd0; --g-tool:#9aa9b3; --shadow:0 10px 30px rgba(0,0,0,.5); --mat:rgba(44,39,39,.74); --mat-line:rgba(235,235,245,.16); --fill:rgba(118,118,128,.24); --fill-on:rgba(118,118,128,.4); --thumb:rgba(120,116,116,.95); --on:#30d158; --mat-shadow:0 0 0 .5px rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.55); }
 html,body{height:100%;margin:0} html{overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow:hidden;position:relative} /* position: so the side panel is cut off while it waits at the right. Without it an iPad counts the panel as page width and shrinks everything to fit */
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -191,8 +191,9 @@ details{border-top:1px solid var(--line);padding:4px 0} summary{cursor:pointer;f
 .dn.top>.dt{font-size:15px;margin-top:2px;font-style:normal;font-weight:500}
 .dg.dim .dw{opacity:.28} .dg.dim .hot .dw{opacity:1}
 #full{position:fixed;inset:0;z-index:40;background:#5e1716;display:none;flex-direction:column;color:#f7ecd9}
-#full.open{display:flex} #full .fh{display:flex;gap:8px;align-items:center;padding:12px 16px} #full .fh b{flex:1;font:700 17px/1.2 var(--display)}
+#full.open{display:flex} #full .fh{display:flex;gap:8px;align-items:center;padding:12px 16px} #full .ft{flex:1;min-width:0} #full .ft b{display:block;font:700 17px/1.2 var(--display)} #full .ft small{display:block;font-size:13px;line-height:1.35;color:#e6cfc0;margin-top:2px}
 #full .ib{border-color:rgba(255,255,255,.4);color:#f7ecd9} #full .ib:hover{background:rgba(255,255,255,.12)} #full .ib:disabled{opacity:.35}
+@media (max-width:1000px){.roomy{display:none}} /* less room: just the arrows */
 #full .fb{flex:1;overflow:auto;padding:8px 20px 40px;display:flex;flex-direction:column}
 #full .qen{color:#e6cfc0;text-align:center} #full .qnote{color:#e6cfc0} #full .qar{text-align:center;color:#edc980;font-size:36px}
 #full .dg{background:none;flex:1;display:flex;align-items:center} #full .dw{font-size:40px} #full .hid .dw{font-size:30px} #full .dl,#full .dt{font-size:15px} #full .da{height:34px} #full .dk{gap:14px}
@@ -205,7 +206,7 @@ details{border-top:1px solid var(--line);padding:4px 0} summary{cursor:pointer;f
   .wideonly{display:none!important}
   /* wide tables scroll sideways instead of squeezing to one word a line */
   .tw table:has(tr>:nth-child(4)){min-width:560px} .tw table:has(tr>:nth-child(5)){min-width:680px}
-  #full .fh{flex-wrap:wrap;row-gap:8px} #full .fh b{flex:1 0 calc(100% - 50px);min-width:0} #full #fclose{order:1} #full .fh .ib:not(#fclose){order:2;flex:1 1 auto}
+  #full .fh{flex-wrap:wrap;row-gap:8px} #full .ft b{font-size:15.5px} #full #flevel{order:1;flex:1 0 100%;box-sizing:border-box}
 }
 /* a phone held sideways: little height, so the colour key steps aside */
 @media (max-height:560px){ .legend{display:none} }
@@ -251,7 +252,9 @@ details{border-top:1px solid var(--line);padding:4px 0} summary{cursor:pointer;f
   <div class="seg" data-set="theme"><button data-v="dark">Dark (default)</button><button data-v="light">Light</button><button data-v="auto">Match device</button></div>
 </div>
 
-<div id="full"><div class="fh"><b id="ftitle"></b><button class="ib" id="fprev">← Previous line</button><button class="ib" id="fnext">Next line →</button><button class="ib" id="fclose" aria-label="Close full screen">✕</button></div><div class="fb" id="fbody"></div></div>
+<div id="full"><div class="fh"><div class="ft"><b id="ftitle"></b><small id="fwhat" aria-live="polite"></small></div>
+  <div class="seg" id="flevel" role="group" aria-label="Quiz level"><button data-lv="answer">Answer</button><button data-lv="easy">Easy</button><button data-lv="medium">Medium</button><button data-lv="hard">Hard</button></div>
+  <button class="ib" id="fprev" aria-label="Previous line">←<span class="roomy"> Previous line</span></button><button class="ib" id="fnext" aria-label="Next line"><span class="roomy">Next line </span>→</button><button class="ib" id="fclose" aria-label="Close full screen">✕</button></div><div class="fb" id="fbody"></div></div>
 <div id="card" role="tooltip"></div>
 
 <aside id="panel" aria-label="Details">
@@ -512,7 +515,7 @@ function renderHome() {
     <h2>Arabic Year 1</h2>
     <p class="lead">Everything covered so far, on one map. Weeks sit in a ring, lessons branch off each week, and each idea hangs off the lesson that first taught it.</p>
     <div class="lbl">How to use it</div>
-    <ul><li>Scroll or pinch to zoom. Drag to move.</li><li>Hover over any dot for its meaning and the lesson it came from. Click it to open the full card or the class notes.</li><li>Inside the notes, underlined words are linked ideas. Hover to see what they mean without leaving the page.</li><li>Dashed lines show every later lesson where an idea comes up again.</li></ul>
+    <ul><li>Scroll or pinch to zoom. Drag to move.</li><li>Hover over any dot for its meaning and the lesson it came from. Click it to open the full card or the class notes.</li><li>Inside the notes, underlined words are linked ideas. Hover to see what they mean without leaving the page.</li><li>Dashed lines show every later lesson where an idea comes up again.</li><li>Press <b>Test yourself</b> to hide the meanings, or to do the sentence diagrams yourself.</li></ul>
     <div class="lbl">Reference</div>
     <div class="rows"><button class="row" data-go="cheat"><b>Grammar rules sheet</b><small>The main rules from weeks 1 to 10, the Ten Lessons part, in one place</small></button>
     <button class="row" data-go="tarkib"><b>Qisas and tarkib sheet</b><small>How to break a sentence down, and the rules each part of the story brought in (weeks 11 to ${G.weeks.at(-1).n})</small></button>
@@ -596,6 +599,8 @@ function renderQSheet() {
   }).catch(() => { if (location.hash === '#tarkib') loadFail('#notes'); });
 }
 const QL = G.qisas.lines;
+/* The levels of the tarkib quiz: what you are given, then what is left for you. Shown by the full screen, the Test yourself menu and the story page. */
+const LEVELS = {answer: ['Answer', 'The class diagram, finished.'], easy: ['Easy', 'The brackets are drawn. You name the parts.'], medium: ['Medium', 'The words are named. You draw the brackets.'], hard: ['Hard', 'Only the Arabic. You do the meanings, names and brackets.']};
 const QC = {};
 (function(){ const walk = (n, i) => { [n.c, n.tc].forEach(c => { if (c) (QC[c] ??= new Set()).add(i); }); (n.k || []).forEach(k => walk(k, i)); }; QL.forEach(x => walk(x.tree, x.i)); })();
 const qchip = i => `<a class="chip ql-chip" href="#" data-line="${i}" title="${esc(QL[i].ar)}">${esc(QL[i].sec === '0' ? 'Title' : QL[i].sec + ' ' + QL[i].label.replace('Line ', 'L').replace('Lines ', 'L').replace('Title', 'title'))}</a>`;
@@ -627,18 +632,21 @@ function renderQisas() {
     <div class="meta">Chapter 1, lines covered in lessons ${Math.min(...QLES)} to ${Math.max(...QLES)}. ${QL.length} diagrams.</div>
     <div class="rows" style="margin-bottom:16px"><button class="row" data-go="tarkib"><b>Qisas and tarkib sheet</b><small>How to break a sentence down, and the rules each section brought in</small></button><button class="row" data-go="qvocab"><b>Qisas word deck</b><small>Revise just the story's words: list, self-test and flashcards</small></button></div>
     <p>Read each diagram right to left. An arrow gives a word its job. A bracket joins words into one unit. Green is the sentence type. A dashed box is a word that is not written but is understood. Hover over any label to see what it means. Hover over any <b>Arabic word</b> to see its root, pattern, masdar and plural, where it sits in the vocab list, and every line it appears in. Click a word or label to keep its card open.</p>
+    <p>Press <b>Quiz me</b> on any line to do the tarkib yourself:</p>
+    <ul>${['easy', 'medium', 'hard'].map(k => `<li><b>${LEVELS[k][0]}.</b> ${LEVELS[k][1]}</li>`).join('')}</ul>
     <div class="chips" style="margin-bottom:26px">${G.qisas.sections.filter(x => x.id !== '0').map(x => `<a class="chip" href="#" data-sec="qs-${x.id.replace('.', '-')}">${x.id} · ${esc(x.en)}</a>`).join('')}</div>
     ${G.qisas.sections.map(sc => `<h3 id="qs-${sc.id.replace('.', '-')}">${sc.id === '0' ? 'Chapter 1' : sc.id + ' · ' + esc(sc.en)}</h3>${QR[sc.id] ? qsumHTML(sc.id) : ''}${QL.filter(x => x.sec === sc.id).map(lineHTML).join('')}`).join('')}
     <p class="note">These diagrams follow the breakdowns given in class. Where the notes flagged a doubt, the line carries a note.</p>`);
   if (focusLine != null) { const el = document.getElementById('q-' + focusLine); el?.scrollIntoView({block:'start'}); el?.classList.add('flash'); setTimeout(() => el?.classList.remove('flash'), 1800); focusLine = null; }
 }
-function openFull(i) { fullI = i; const x = QL[i];
-  $('#ftitle').textContent = lineName(x) + ' · Lesson ' + x.les;
-  $('#fbody').innerHTML = `<div class="qar" lang="ar">${esc(x.ar)}</div><div class="qen">${esc(x.en)}</div><div class="dg">${dnode(x.tree, true)}</div>${x.note ? `<div class="qnote">${esc(x.note)}</div>` : ''}`;
-  $('#fprev').disabled = i === 0; $('#fnext').disabled = i === QL.length - 1; $('#full').classList.add('open'); hideCard(); fitFull(); }
+function fullDiagram(i) { const x = QL[i];
+  $('#fbody').innerHTML = `<div class="qar" lang="ar">${esc(x.ar)}</div><div class="qen">${esc(x.en)}</div><div class="dg">${dnode(x.tree, true)}</div>${x.note ? `<div class="qnote">${esc(x.note)}</div>` : ''}`; fitFull(); }
+/* `level` is easy, medium or hard to start a quiz. Without it the line opens the way the last one was being practised (see draw.js). */
+function openFull(i, level) { const first = !$('#full').classList.contains('open'); fullI = i; $('#ftitle').textContent = lineName(QL[i]) + ' · Lesson ' + QL[i].les;
+  $('#fprev').disabled = i === 0; $('#fnext').disabled = i === QL.length - 1; $('#full').classList.add('open'); hideCard(); fullDiagram(i); window.tarkib?.show(i, level, first); }
 function fitFull() { const d = $('#fbody .dg > .dn'); if (!d) return; d.style.zoom = 1; d.style.zoom = Math.max(0.45, Math.min(1, ($('#fbody').clientWidth - 60) / d.offsetWidth)); }
 addEventListener('resize', () => { if ($('#full').classList.contains('open')) fitFull(); });
-function closeFull() { $('#full').classList.remove('open'); }
+function closeFull() { if (!$('#full').classList.contains('open')) return; $('#full').classList.remove('open'); window.tarkib?.leave(); }
 $('#fclose').onclick = closeFull; $('#fprev').onclick = () => openFull(Math.max(0, fullI - 1)); $('#fnext').onclick = () => openFull(Math.min(QL.length - 1, fullI + 1));
 addEventListener('keydown', e => { if (!$('#full').classList.contains('open')) return;
   if (e.target.closest?.('input, textarea') || document.getElementById('qzpop')?.classList.contains('open')) return; /* typing an answer: the arrows and Escape belong to the answer box */
@@ -737,6 +745,7 @@ paintSet();
     .observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
+<script src="draw.js"></script>
 <script src="study.js"></script>
 <script src="mm.js"></script>
 </body>
